@@ -8,11 +8,14 @@ import {
   escapeText as e, tabs, btn, home, plan, journal, guide, currentWeek, growthPanel, weekDetail, visitDetail, urgentContents
 } from './views.js?v=2';
 
+import {askPage,bindAsk,connectionPanel,endSession} from './ask.js?v=3';
+
+tabs.ask=['Ask','message'];
 const $ = selector => document.querySelector(selector);
 const modal = $('#modal');
 const content = $('#content');
 const form = $('#form');
-const views = {today:home,plan,journal,guide};
+const views = {today:home,plan,journal,guide,ask:askPage};
 const tab = () => Object.hasOwn(tabs,location.hash.slice(1)) ? location.hash.slice(1) : 'today';
 let state = readState();
 let lastDay = today();
@@ -154,6 +157,7 @@ function settings() {
       <details class="help"><summary>${icon('phone')}Add to iPhone Home Screen ${icon('down')}</summary>
         <p class="hint">In Safari, tap Share, then Add to Home Screen. Open the icon to check your entries. If the saved copy opens separately, you can import your backup there.</p>
       </details>
+      ${btn('Optional OpenAI connection','connect-ask','','text-button','message')}
     </div>`,
     'Save changes',f=>{
       update(data=>{
@@ -275,10 +279,10 @@ function readEntry(id) {
     ${item.photo?`<img class="photo" src="${e(item.photo)}" alt="Keepsake for ${e(item.title)}">`:''}
     <p class="prose">${e(item.body)}</p>`,'',null,btn('Edit memory','entry',id,'primary','edit'));
 }
-function editTask(id,isQuestion=false) {
+function editTask(id,isQuestion=false,draft='') {
   const topic=isQuestion && id!=='' && topics[Number(id)];
   const task=!isQuestion && id?find('tasks',id):null;
-  const initial=task?.text || (isQuestion?topic?.prompt||'At the next visit, which tests are planned and how can I get a cost estimate?':'');
+  const initial=draft || task?.text || (isQuestion?topic?.prompt||'At the next visit, which tests are planned and how can I get a cost estimate?':'');
   show(isQuestion?topic?.title||'A question for the care team':task?'Edit task':'Add a task',
     field('text',isQuestion?'Editable message':'Task',initial,'textarea','required maxlength="500"')
     +(isQuestion?'<p class="hint">Copy this into your own message or save it for later. The handbook doesn’t send messages.</p>':''),
@@ -323,6 +327,8 @@ async function act(action,id,button) {
     case 'add': return quickAdd();
     case 'urgent': return show('When to get urgent help',urgentContents());
     case 'settings': return settings();
+    case 'connect-ask': return connectionPanel({show,field});
+    case 'lock-ask': return endSession();
     case 'import': return importBackup();
     case 'export':
       await exportBackup(state.data);
@@ -403,4 +409,5 @@ document.addEventListener('change',event=>{
     } catch(error) {input.checked=!input.checked;feedback(error.message);}
   }
 });
+bindAsk({getData:()=>state.data,render,toast,saveQuestion:text=>editTask('',true,text),openConnection:()=>connectionPanel({show,field})});
 render();
