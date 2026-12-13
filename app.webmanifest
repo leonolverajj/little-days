@@ -1,1 +1,21 @@
-{"name":"Little Days · Family handbook","short_name":"Little Days","start_url":"./","scope":"./","display":"standalone","background_color":"#f9f8f4","theme_color":"#f9f8f4","icons":[{"src":"./icon.png","sizes":"180x180","type":"image/png"},{"src":"./mark.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "Little Days · Our family handbook",
+  "short_name": "Little Days",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#f8f7f3",
+  "background_color": "#f8f7f3",
+  "icons": [
+    {
+      "src": "./icon.png?v=2",
+      "type": "image/png",
+      "sizes": "512x512"
+    },
+    {
+      "src": "./mark.svg?v=2",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
